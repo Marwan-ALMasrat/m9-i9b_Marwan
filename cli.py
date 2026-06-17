@@ -23,27 +23,37 @@ NEO4J_PASSWORD = os.environ.get("NEO4J_PASSWORD", "testtest")
 
 
 def main(argv: list[str]) -> int:
-    """Parse argv, route the question, pretty-print rows.
+    """Parse argv, route the question, pretty-print rows."""
+    if len(argv) < 2:
+        print(
+            "Usage: python cli.py \"<question>\"\n"
+            "Example: python cli.py \"Find Italian recipes\"",
+            file=sys.stderr,
+        )
+        return 2
 
-    Required behaviour:
-      - Read the question from argv[1]; print a usage hint and exit 2
-        if missing.
-      - Open a Neo4j driver, route through pipeline.answer.
-      - Print each row on its own line; if rows is empty, print
-        "(no results)".
-      - Catch UnsupportedQueryError and print its message to stderr
-        with exit code 1.
-    """
-    # TODO (CLI):
-    # 1. Parse argv to extract the question text. Print usage if missing.
-    # 2. Build a Neo4j driver from the env vars above.
-    # 3. Call answer(driver, question); pretty-print the rows.
-    # 4. Handle UnsupportedQueryError → stderr message + exit 1.
-    # 5. Close the driver in a finally block.
-    raise NotImplementedError(
-        "cli.main is not yet implemented — see the Integration Guide "
-        "CLI section."
-    )
+    question = argv[1]
+    driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
+
+    try:
+        rows = answer(driver, question)
+        if not rows:
+            print("(no results)")
+        else:
+            for row in rows:
+                print(row)
+        return 0
+
+    except UnsupportedQueryError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+    except Exception as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+
+    finally:
+        driver.close()
 
 
 if __name__ == "__main__":

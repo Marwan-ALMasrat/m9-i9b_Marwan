@@ -1,8 +1,8 @@
-"""Tier 3 autograder — mock-LLM-cache path; no live LLM in CI.
+﻿"""Tier 3 autograder â€” mock-LLM-cache path; no live LLM in CI.
 
 Uses challenge/mock_llm_cache.json as the LLM stand-in (the cached
 responses are the canonical CANONICAL_CYPHER, so the mock LLM is
-"perfect" — Tier 3 autograder is testing the chain plumbing + allowlist,
+"perfect" â€” Tier 3 autograder is testing the chain plumbing + allowlist,
 not LLM quality).
 """
 
@@ -29,7 +29,7 @@ from mapper import CANONICAL_CYPHER, ShapeId  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MOCK_CACHE_PATH = REPO_ROOT / "challenge" / "mock_llm_cache.json"
-MOCK_CACHE = json.loads(MOCK_CACHE_PATH.read_text())
+MOCK_CACHE = json.loads(MOCK_CACHE_PATH.read_text(encoding="utf-8"))
 
 
 # --------------------------------------------------------------------------- allowlist
@@ -88,7 +88,7 @@ def test_allowlist_ignores_keywords_in_string_literals():
     """A forbidden keyword inside a string literal must NOT trigger rejection.
 
     `MATCH (n:Recipe {name: 'DELETE TODO'}) RETURN n` is structurally
-    read-only — the DELETE is content, not a clause.
+    read-only â€” the DELETE is content, not a clause.
     """
     cypher = "MATCH (n:Recipe {name: 'DELETE TODO'}) RETURN n"
     # Must not raise.
@@ -194,11 +194,11 @@ def test_get_llm_client_model_missing_error():
 # --------------------------------------------------------------------------- triple-stated methodology sentinel
 
 def test_tier3_methodology_docstring_verbatim():
-    """Sentinel — the triple-stated Tier 3 scoring methodology must
+    """Sentinel â€” the triple-stated Tier 3 scoring methodology must
     appear verbatim in challenge/chain.py module docstring. Catches
     accidental drift.
     """
-    src = Path(chain_mod.__file__).read_text()
+    src = Path(chain_mod.__file__).read_text(encoding="utf-8")
     required_phrases = [
         "exact-result-set equivalence",
         "deterministic mapper is the gold",
@@ -220,12 +220,14 @@ def test_starter_unmodified_fails():
     from the Tier 3 TODOs.
     """
     src_files = [
-        Path(chain_mod.__file__).read_text(),
-        Path(llm_mod.__file__).read_text(),
+        Path(chain_mod.__file__).read_text(encoding="utf-8"),
+        Path(llm_mod.__file__).read_text(encoding="utf-8"),
     ]
     unimpl = sum(s.count('raise NotImplementedError') for s in src_files)
     assert unimpl == 0, (
         f"Sentinel: {unimpl} NotImplementedError sites remain in "
-        f"challenge/chain.py + challenge/llm_client.py — implement the "
+        f"challenge/chain.py + challenge/llm_client.py â€” implement the "
         f"Tier 3 TODOs before submitting."
     )
+
+

@@ -43,52 +43,34 @@ def _ollama_has_model(model: str) -> bool:
 
 
 def get_llm_client(model: str = "phi3:mini-4k-instruct-q4_K_M"):
-    """Return a LangChain LLM client.
+    """Return a LangChain LLM client."""
 
-    Resolution order (course-provided dispatch — DO NOT change the order):
-      1. OLLAMA_HOST env var → ChatOllama(model=model, base_url=OLLAMA_HOST)
-      2. Local Ollama at http://localhost:11434 → ChatOllama(model=model).
-         Before returning, run `ollama list` and confirm `model` is present;
-         if not, raise OllamaModelMissingError with the exact pull command:
-           "Model '<model>' not pulled. Run: ollama pull <model>"
-      3. OPENAI_API_KEY in env → ChatOpenAI (fallback; optional per Compute Rule)
-      4. ANTHROPIC_API_KEY in env → ChatAnthropic (fallback)
-      5. Otherwise → raise NoLLMClientAvailableError with installation guidance
-
-    Steps 1, 2 (the model-presence check), and 5 are course-provided. Your
-    TODO is the actual wrapper construction in steps 1, 2, 3, 4 — return
-    a configured LangChain client. The model-presence check at step 2 must
-    fire BEFORE you return the client so a missing pull surfaces as a
-    clean OllamaModelMissingError, not an opaque connection error at
-    invoke time.
-    """
     # Step 1: OLLAMA_HOST override
     ollama_host = os.environ.get("OLLAMA_HOST")
     if ollama_host:
-        # TODO: return ChatOllama(model=model, base_url=ollama_host)
-        # from langchain_community.chat_models import ChatOllama
-        raise NotImplementedError("Step 1 of get_llm_client — return ChatOllama bound to OLLAMA_HOST.")
+        from langchain_community.chat_models import ChatOllama  # type: ignore
+        return ChatOllama(model=model, base_url=ollama_host)
 
-    # Step 2: local Ollama. Course-provided presence check.
+    # Step 2: local Ollama
     if shutil.which("ollama") is not None:
         if not _ollama_has_model(model):
             raise OllamaModelMissingError(
                 f"Model {model!r} not pulled. Run: ollama pull {model}"
             )
-        # TODO: return ChatOllama(model=model)
-        raise NotImplementedError("Step 2 of get_llm_client — return ChatOllama bound to localhost.")
+        from langchain_community.chat_models import ChatOllama  # type: ignore
+        return ChatOllama(model=model)
 
     # Step 3: hosted OpenAI
     if os.environ.get("OPENAI_API_KEY"):
-        # TODO: return ChatOpenAI(...)
-        raise NotImplementedError("Step 3 of get_llm_client — return ChatOpenAI fallback.")
+        from langchain_openai import ChatOpenAI  # type: ignore
+        return ChatOpenAI(model="gpt-4o-mini")
 
     # Step 4: hosted Anthropic
     if os.environ.get("ANTHROPIC_API_KEY"):
-        # TODO: return ChatAnthropic(...)
-        raise NotImplementedError("Step 4 of get_llm_client — return ChatAnthropic fallback.")
+        from langchain_anthropic import ChatAnthropic  # type: ignore
+        return ChatAnthropic(model="claude-sonnet-4-6")
 
-    # Step 5: nothing configured — fail-loud with install guidance.
+    # Step 5: nothing configured
     raise NoLLMClientAvailableError(
         "No LLM provider available. Install Ollama (https://ollama.com) "
         f"and run: ollama pull {model}\n"
