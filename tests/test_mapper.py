@@ -347,7 +347,9 @@ def test_starter_unmodified_fails():
     from mapper import intent as intent_mod, slots as slots_mod, compile as compile_mod2
 
     src_files = [
-        Path(intent_mod.__file__).read_text(),
+        Path(intent_mod.__file__).read_text(encoding="utf-8"),
+        Path(slots_mod.__file__).read_text(encoding="utf-8"),
+        Path(compile_mod2.__file__).read_text(encoding="utf-8"),
         Path(slots_mod.__file__).read_text(),
         Path(compile_mod2.__file__).read_text(),
     ]
